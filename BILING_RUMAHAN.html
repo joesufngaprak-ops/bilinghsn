@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PT HSN GLOBAL NETWORK — Billing</title>
+<style>
+:root{--navy:#123b63;--blue:#1976b9;--bg:#f3f6fa;--ink:#1e293b;--muted:#64748b;--line:#dce4ec;--green:#168653;--red:#c24141;--amber:#a16207}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#102f50,#176eaa);color:white;padding:20px max(18px,calc((100% - 1180px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-size:20px;font-weight:800;letter-spacing:.4px}.sub{font-size:12px;color:#d8eafa;margin-top:3px}
+.wrap{max-width:1180px;margin:22px auto;padding:0 16px}.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+button,.btn{border:0;border-radius:9px;padding:10px 13px;font-weight:700;cursor:pointer;background:var(--blue);color:white}
+button.secondary{background:white;color:var(--navy);border:1px solid var(--line)}button.danger{background:#fff0f0;color:var(--red);border:1px solid #f4cccc}button.green{background:var(--green)}
+button:disabled{opacity:.45;cursor:not-allowed}.nav button.active{background:var(--navy);color:white}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:16px;box-shadow:0 2px 8px #102f5008}
+h2{font-size:18px;margin:0 0 14px}h3{font-size:15px;margin:0 0 10px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.metric{background:white;border:1px solid var(--line);border-radius:13px;padding:16px}.metric small{color:var(--muted)}.metric strong{display:block;font-size:23px;margin-top:7px}
+.toolbar{display:flex;gap:9px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+input,select{padding:10px 11px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:white;max-width:100%}
+input:focus,select:focus{outline:2px solid #b7dcf6;border-color:var(--blue)}
+table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:12px;color:var(--muted);background:#f8fafc}
+.tablewrap{overflow:auto}.badge{padding:4px 8px;border-radius:30px;font-size:11px;font-weight:700}.paid{background:#e7f7ef;color:var(--green)}.unpaid{background:#fff4df;color:var(--amber)}.overdue{background:#fee2e2;color:#b91c1c}.due-soon{background:#fef3c7;color:#92400e}.due-ok{background:#e0f2fe;color:#075985}.due-cell{min-width:120px}.due-date{font-weight:700;display:block;margin-bottom:4px}.due-sub{font-size:11px;color:var(--muted)}
+.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:7px 9px;font-size:12px}
+.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;color:var(--muted);font-weight:700}.full{grid-column:1/-1}
+.hidden{display:none!important}.muted{color:var(--muted)}.empty{text-align:center;padding:28px;color:var(--muted)}
+.modal{position:fixed;inset:0;background:#0f172a88;display:flex;align-items:center;justify-content:center;padding:15px;z-index:5}.modalbox{background:white;border-radius:14px;padding:20px;width:min(600px,100%);max-height:90vh;overflow:auto}
+.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.modalhead h2{margin:0}
+.note{font-size:12px;color:var(--muted);margin-top:10px}.right{text-align:right}.foot{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+.invoice{max-width:760px;margin:auto}.invoicehead{display:flex;justify-content:space-between;gap:15px;border-bottom:3px solid var(--navy);padding-bottom:14px}.invoice h1{color:var(--navy);font-size:22px;margin:0}.total{background:var(--navy);color:white;padding:14px;border-radius:8px;display:flex;justify-content:space-between;font-weight:800;font-size:18px}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}header{padding:17px}.wrap{margin:14px auto}.metric strong{font-size:19px}}
+</style></head>
+<body>
+<header><div><div class="brand">🌐 PT HSN GLOBAL NETWORK</div><div class="sub">The Real Internet Solutions</div></div><div class="sub">ADMIN BILLING</div></header>
+<div class="wrap">
+<div class="nav no-print">
+<button class="active" data-tab="dashboard">Dashboard</button><button class="secondary" data-tab="customers">Pelanggan</button><button class="secondary" data-tab="invoices">Tagihan</button><button class="secondary" data-tab="packages">Paket Internet</button><button class="secondary" data-tab="reports">Laporan</button><button class="secondary" data-tab="settings">Pengaturan</button>
+</div>
+<section id="dashboard">
+<div class="cards">
+<div class="metric"><small>Total pelanggan</small><strong id="mCustomers">0</strong></div>
+<div class="metric"><small>Tagihan bulan ini</small><strong id="mBilled">Rp0</strong></div>
+<div class="metric"><small>Sudah dibayar</small><strong id="mPaid">Rp0</strong></div>
+<div class="metric"><small>Belum dibayar</small><strong id="mUnpaid">Rp0</strong></div>
+</div>
+<div class="panel"><div class="toolbar"><h2>Ringkasan tagihan</h2><button onclick="go('invoices')">Lihat semua tagihan</button></div><div id="dashSummary"></div></div>
+<div class="panel"><h2>Aksi cepat</h2><div class="actions"><button onclick="openCustomer()">+ Tambah pelanggan</button><button onclick="generateInvoices()">Buat tagihan bulan ini</button><button class="secondary" onclick="go('reports')">Lihat laporan</button></div><p class="note">Tagihan dibuat satu kali per pelanggan untuk periode yang dipilih. Periksa data sebelum mengirim penagihan.</p></div>
+</section>
+<section id="customers" class="hidden">
+<div class="panel"><div class="toolbar"><h2>Data pelanggan</h2><button onclick="openCustomer()">+ Tambah pelanggan</button></div><div class="toolbar"><input id="customerSearch" placeholder="Cari nama, ID, area..." oninput="renderCustomers()"><span class="muted" id="customerCount"></span></div><div class="tablewrap" id="customerTable"></div></div>
+</section>
+<section id="invoices" class="hidden">
+<div class="panel"><div class="toolbar"><h2>Daftar tagihan</h2><div class="actions"><button onclick="generateInvoices()">+ Buat tagihan bulanan</button><button class="secondary" onclick="openManualArrears()">+ Input tunggakan manual</button></div></div><div class="toolbar"><input id="invoiceSearch" placeholder="Cari pelanggan / nomor invoice..." oninput="renderInvoices()"><select id="invoiceFilter" onchange="renderInvoices()"><option value="all">Semua status</option><option value="unpaid">Belum lunas</option><option value="installment">Cicilan</option><option value="paid">Lunas</option><option value="overdue">Terlambat</option><option value="dueSoon">Jatuh tempo ≤ 7 hari</option></select><input type="month" id="invoiceMonth" onchange="renderInvoices()"></div><div class="tablewrap" id="invoiceTable"></div></div>
+</section>
+<section id="packages" class="hidden">
+<div class="panel"><div class="toolbar"><h2>Paket internet (Bronze / Silver / Gold)</h2><button onclick="openPackage()">+ Tambah / atur paket</button></div><div class="tablewrap" id="packageTable"></div></div>
+</section>
+<section id="reports" class="hidden">
+<div class="panel"><div class="toolbar"><h2>Laporan pembayaran</h2><input type="month" id="reportMonth" onchange="renderReports()"></div><div id="reportContent"></div><div class="actions no-print"><button onclick="window.print()">Cetak laporan / PDF</button><button class="secondary" onclick="exportCSV()">Ekspor CSV</button></div></div>
+</section>
+<section id="settings" class="hidden">
+<div class="panel"><h2>Pengaturan perusahaan</h2><div class="formgrid">
+<div class="field"><label>Nama perusahaan</label><input id="setCompany"></div><div class="field"><label>Nama layanan / brand</label><input id="setBrand"></div>
+<div class="field full"><label>Alamat</label><input id="setAddress"></div><div class="field"><label>WhatsApp admin (format 62...)</label><input id="setWa"></div><div class="field"><label>Email</label><input id="setEmail"></div><div class="field"><label>Nomor DANA</label><input id="setDana" value="087721201123"></div><div class="field"><label>Nomor rekening BNI</label><input id="setBni" value="091214698764"></div>
+</div><div class="actions" style="margin-top:14px"><button onclick="saveSettings()">Simpan pengaturan</button><button class="secondary" onclick="backup()">Cadangkan data JSON</button><label class="btn secondary" for="restoreFile">Pulihkan JSON</label><input class="hidden" id="restoreFile" type="file" accept="application/json" onchange="restore(event)"></div>
+<p class="note">Data disimpan di browser/perangkat ini. Cadangkan data secara berkala. Jika cache browser dihapus atau pindah perangkat, pulihkan dari file cadangan.</p>
+</div></section>
+<div class="foot">PT HSN GLOBAL NETWORK · The Real Internet Solutions · Billing lokal admin</div>
+</div>
+<div id="modal" class="modal hidden"><div class="modalbox"><div class="modalhead"><h2 id="modalTitle">Form</h2><button class="secondary" onclick="closeModal()">Tutup</button></div><div id="modalBody"></div></div></div>
+<script>
+const GAS_URL = "https://script.google.com/macros/s/AKfycbzYeWrjpC1oVSkrV_dPbtAJS8j6IuLvNr5Q1Ycp7vFrrXS5bKxnYARqKWIwNvLQoaSdBQ/exec";
+const KEY='ardi_hotspot_billing_v1';
+const defaultData={
+ settings:{company:'PT HSN GLOBAL NETWORK',brand:'PT HSN GLOBAL NETWORK',address:'Jln. Jati Kp. Pasir Kawung Gg Kapling 3 RT/RW 001/014, Desa Ciranjang, Kec. Ciranjang',wa:'6287721201123',email:'hsnnetwork@outlook.co.id',dana:'087721201123',bni:'091214698764'},
+ packages:[{id:'BRONZE',name:'Bronze',speed:'Bronze',price:180000},{id:'SILVER',name:'Silver',speed:'Silver',price:250000},{id:'GOLD',name:'Gold',speed:'Gold',price:300000}],
+ customers:[{id:'HSN001',name:'AWLR',phone:'',area:'Cisuru / Sukarama',packageId:'BRONZE',dueDay:10,active:true}],
+ invoices:[]
+};
+let db = JSON.parse(JSON.stringify(defaultData));
+async function loadFromSheet(){
+  try{
+    let r = await fetch(GAS_URL);
+    let t = await r.text();
+    if(t && t.trim() !== "{}" && t.trim() !== ""){
+      let j = JSON.parse(t);
+      if(j && j.customers) return j;
+    }
+  }catch(e){ console.log("load sheet gagal", e); }
+  try{ return JSON.parse(localStorage.getItem(KEY)) || JSON.parse(JSON.stringify(defaultData)); }catch(e){ return JSON.parse(JSON.stringify(defaultData)); }
+}
+async function saveToSheet(){
+  localStorage.setItem(KEY, JSON.stringify(db));
+  try{
+    await fetch(GAS_URL, {method:"POST", body: JSON.stringify(db)});
+  }catch(e){ console.log("save sheet gagal", e); }
+}
+function save(){ saveToSheet(); renderAll(); }
+function money(n){return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n||0)}
+function paidAmount(i){ if(Array.isArray(i.payments)) return i.payments.reduce((s,p)=>s+(Number(p.amount)||0),0); return i.paid ? Number(i.amount)||0 : 0; }
+function remainingAmount(i){if(i.rolledInto)return 0;return Math.max(0,(Number(i.amount)||0)-paidAmount(i))}
+function invoiceStatus(i){if(i.rolledInto)return 'DIALIHKAN';let paid=paidAmount(i),left=remainingAmount(i);return left<=0?'LUNAS':paid>0?'CICILAN':'BELUM BAYAR'}
+function dueDateOf(i){let parts=String(i.month||monthNow()).split('-'),y=Number(parts[0]),m=Number(parts[1]);let day=Math.min(28,Math.max(1,Number(i.dueDay)||1));return new Date(y,m-1,day,23,59,59,999)}
+function dueInfo(i){if(remainingAmount(i)<=0)return {label:'LUNAS',cls:'paid',days:null};let due=dueDateOf(i),now=new Date();now.setHours(0,0,0,0);let d=new Date(due);d.setHours(0,0,0,0);let days=Math.ceil((d-now)/86400000);if(days<0)return {label:'TERLAMBAT '+Math.abs(days)+' hari',cls:'overdue',days};if(days===0)return {label:'JATUH TEMPO HARI INI',cls:'due-soon',days};if(days<=7)return {label:days+' hari lagi',cls:'due-soon',days};return {label:'Belum jatuh tempo',cls:'due-ok',days};}
+function dueDateLabel(i){return dueDateOf(i).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});}
+function paymentRows(i){ let rows=Array.isArray(i.payments)?i.payments:[]; if(!rows.length && i.paid) return `<tr><td>-</td><td>${money(i.amount)}</td><td>Pembayaran lama</td></tr>`; return rows.map(p=>`<tr><td>${p.date?new Date(p.date).toLocaleString('id-ID'):'-'}</td><td>${money(p.amount)}</td><td>${esc(p.method||'Tunai')}${p.note?' — '+esc(p.note):''}</td></tr>`).join(''); }
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function monthNow(){return new Date().toISOString().slice(0,7)}
+function monthLabel(m){if(!m)return '';let [y,mo]=m.split('-');return new Date(+y,+mo-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'})}
+function packageOf(id){return db.packages.find(p=>p.id===id)}
+function go(tab){document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));document.getElementById(tab).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>{b.classList.toggle('active',b.dataset.tab===tab);b.classList.toggle('secondary',b.dataset.tab!==tab)});if(tab==='reports')renderReports()}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+function renderAll(){renderDashboard();renderCustomers();renderInvoices();renderPackages();renderReports();loadSettings()}
+function renderDashboard(){
+ document.getElementById('mCustomers').textContent=db.customers.filter(c=>c.active).length;
+ let m=monthNow(), inv=db.invoices.filter(i=>i.month===m), billed=inv.reduce((a,i)=>a+i.amount,0),paid=inv.reduce((a,i)=>a+paidAmount(i),0);
+ document.getElementById('mBilled').textContent=money(billed);document.getElementById('mPaid').textContent=money(paid);document.getElementById('mUnpaid').textContent=money(inv.reduce((s,i)=>s+remainingAmount(i),0));
+ let unpaid=inv.filter(i=>remainingAmount(i)>0),late=unpaid.filter(i=>dueInfo(i).days<0),soon=unpaid.filter(i=>dueInfo(i).days>=0&&dueInfo(i).days<=7);
+ document.getElementById('dashSummary').innerHTML=unpaid.length?`<div class="cards" style="grid-template-columns:repeat(3,1fr)"><div class="metric"><small>Belum lunas</small><strong>${unpaid.length} tagihan</strong></div><div class="metric"><small>Terlambat</small><strong style="color:var(--red)">${late.length} tagihan</strong></div><div class="metric"><small>Jatuh tempo ≤ 7 hari</small><strong style="color:var(--amber)">${soon.length} tagihan</strong></div></div><p class="muted">Total sisa ${money(inv.reduce((s,i)=>s+remainingAmount(i),0))} untuk ${monthLabel(m)}.</p><div class="tablewrap"><table style="min-width:500px"><thead><tr><th>Pelanggan</th><th>Jatuh tempo</th><th>Sisa</th></tr></thead><tbody>${unpaid.sort((a,b)=>dueDateOf(a)-dueDateOf(b)).slice(0,8).map(i=>{let c=db.customers.find(x=>x.id===i.customerId),di=dueInfo(i);return `<tr><td><b>${esc(c?.name||i.customerId)}</b><br><small>${esc(i.id)}</small></td><td><span class="due-date">${dueDateLabel(i)}</span><span class="badge ${di.cls}">${di.label}</span></td><td><b>${money(remainingAmount(i))}</b></td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">Belum ada tagihan tertunggak untuk ${monthLabel(m)}.</div>`;
+}
+function renderCustomers(){
+ let q=(document.getElementById('customerSearch')?.value||'').toLowerCase();
+ let arr=db.customers.filter(c=>(c.name+c.id+c.area).toLowerCase().includes(q));
+ document.getElementById('customerCount').textContent=arr.length+' pelanggan';
+ document.getElementById('customerTable').innerHTML=arr.length?`<table><thead><tr><th>ID</th><th>Nama</th><th>Area</th><th>Paket</th><th>Harga</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${arr.map(c=>{let p=packageOf(c.packageId);return `<tr><td>${esc(c.id)}</td><td><b>${esc(c.name)}</b><br><small>${esc(c.phone)}</small></td><td>${esc(c.area)}</td><td>${esc(p?.name||'-')}</td><td>${money(p?.price||0)}</td><td>${c.active?'Aktif':'Nonaktif'}</td><td><div class="actions"><button class="secondary" onclick="openCustomer('${c.id}')">Edit</button><button class="danger" onclick="deleteCustomer('${c.id}')">Hapus</button></div></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Belum ada data pelanggan.</div>';
+}
+function openCustomer(id=''){
+ let c=db.customers.find(x=>x.id===id)||{id:'',name:'',phone:'',area:'',packageId:db.packages[0]?.id||'',dueDay:10,active:true};
+ document.getElementById('modalTitle').textContent=id?'Edit pelanggan':'Tambah pelanggan';
+ document.getElementById('modalBody').innerHTML=`<form onsubmit="saveCustomer(event,'${esc(id)}')"><div class="formgrid">
+ <div class="field"><label>ID pelanggan</label><input name="cid" required value="${esc(c.id)}" ${id?'readonly':''}></div><div class="field"><label>Nama pelanggan</label><input name="name" required value="${esc(c.name)}"></div>
+ <div class="field"><label>Nomor WhatsApp pelanggan</label><input name="phone" placeholder="08xxxxxxxxxx" value="${esc(c.phone)}"></div><div class="field"><label>Area / alamat singkat</label><input name="area" value="${esc(c.area)}"></div>
+ <div class="field"><label>Paket internet</label><select name="packageId">${db.packages.map(p=>`<option value="${p.id}" ${p.id===c.packageId?'selected':''}>${esc(p.name)} — ${money(p.price)}</option>`).join('')}</select></div>
+ <div class="field"><label>Tanggal jatuh tempo (1–28)</label><input name="dueDay" type="number" min="1" max="28" value="${c.dueDay}"></div>
+ <div class="field"><label>Status pelanggan</label><select name="active"><option value="true" ${c.active?'selected':''}>Aktif</option><option value="false" ${!c.active?'selected':''}>Nonaktif</option></select></div></div><p class="note">Gunakan nomor WhatsApp pelanggan yang benar agar tombol penagihan dapat digunakan.</p><div class="actions" style="margin-top:15px"><button>Simpan pelanggan</button></div></form>`;
+ document.getElementById('modal').classList.remove('hidden');
+}
+function saveCustomer(e,old){e.preventDefault();let f=new FormData(e.target),obj={id:f.get('cid').trim(),name:f.get('name').trim(),phone:f.get('phone').trim(),area:f.get('area').trim(),packageId:f.get('packageId'),dueDay:+f.get('dueDay'),active:f.get('active')==='true'};if(!old&&db.customers.some(c=>c.id===obj.id)){alert('ID pelanggan sudah digunakan.');return}if(old){let i=db.customers.findIndex(c=>c.id===old);db.customers[i]=obj}else db.customers.push(obj);closeModal();save()}
+function deleteCustomer(id){if(confirm('Hapus data pelanggan '+id+'? Tagihan lama tidak ikut dihapus.')){db.customers=db.customers.filter(c=>c.id!==id);save()}}
+function openPackage(id=''){let p=db.packages.find(x=>x.id===id)||{id:'',name:'',speed:'',price:0};document.getElementById('modalTitle').textContent=id?'Edit paket':'Tambah paket';document.getElementById('modalBody').innerHTML=`<form onsubmit="savePackage(event,'${id}')"><div class="formgrid"><div class="field"><label>Kode paket</label><input name="id" required value="${esc(p.id)}" ${id?'readonly':''}></div><div class="field"><label>Nama paket</label><input name="name" required value="${esc(p.name)}"></div><div class="field"><label>Kecepatan</label><input name="speed" required value="${esc(p.speed)}"></div><div class="field"><label>Harga bulanan (Rp)</label><input name="price" type="number" min="0" required value="${p.price}"></div></div><div class="actions" style="margin-top:15px"><button>Simpan paket</button></div></form>`;document.getElementById('modal').classList.remove('hidden')}
+function savePackage(e,old){e.preventDefault();let f=new FormData(e.target),p={id:f.get('id').trim(),name:f.get('name').trim(),speed:f.get('speed').trim(),price:+f.get('price')};if(!old&&db.packages.some(x=>x.id===p.id)){alert('Kode paket sudah digunakan');return}if(old)db.packages[db.packages.findIndex(x=>x.id===old)]=p;else db.packages.push(p);closeModal();save()}
+function renderPackages(){document.getElementById('packageTable').innerHTML=db.packages.length?`<table><thead><tr><th>Kode</th><th>Nama paket</th><th>Kecepatan</th><th>Harga / bulan</th><th>Aksi</th></tr></thead><tbody>${db.packages.map(p=>`<tr><td>${esc(p.id)}</td><td>${esc(p.name)}</td><td>${esc(p.speed)}</td><td>${money(p.price)}</td><td><div class="actions"><button class="secondary" onclick="openPackage('${p.id}')">Edit</button><button class="danger" onclick="deletePackage('${p.id}')">Hapus</button></div></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Belum ada paket internet.</div>'}
+function deletePackage(id){if(db.customers.some(c=>c.packageId===id)){alert('Paket masih dipakai pelanggan. Ubah paket pelanggan terlebih dahulu.');return}if(confirm('Hapus paket ini?')){db.packages=db.packages.filter(p=>p.id!==id);save()}}
+function generateInvoices(){
+ let m=prompt('Periode tagihan (YYYY-MM), contoh '+monthNow()+':',monthNow());if(!m)return;if(!/^\d{4}-\d{2}$/.test(m)||+m.slice(5)>12||+m.slice(5)<1){alert('Format periode tidak valid.');return}
+ let created=0;db.customers.filter(c=>c.active).forEach(c=>{if(db.invoices.some(i=>i.customerId===c.id&&i.month===m&&!i.manual))return;let p=packageOf(c.packageId);if(!p)return;let id='INV-'+m.replace('-','')+'-'+c.id;
+   let prev=db.invoices.filter(i=>i.customerId===c.id&&i.month<m&&!i.rolledInto&&remainingAmount(i)>0);
+   let carry=prev.reduce((sum,i)=>sum+remainingAmount(i),0);
+   prev.forEach(oldInvoice=>oldInvoice.rolledInto=id);
+   db.invoices.push({id,customerId:c.id,month:m,amount:p.price+carry,baseAmount:p.price,arrears:carry,arrearsDetails:prev.map(i=>({invoiceId:i.id,month:i.month,amount:(Number(i.amount)||0)-paidAmount(i)})),packageName:p.name,speed:p.speed,dueDay:c.dueDay,paid:false,paidAt:'',payments:[]});created++});
+ save();alert(created+' tagihan berhasil dibuat untuk '+monthLabel(m)+'. Tagihan yang sudah ada tidak dibuat ulang.');
+}
+function renderInvoices(){
+  let q=(document.getElementById('invoiceSearch')?.value||'').toLowerCase(),filter=document.getElementById('invoiceFilter')?.value||'all',month=document.getElementById('invoiceMonth')?.value||'';
+  let arr=db.invoices.filter(i=>{let c=db.customers.find(x=>x.id===i.customerId),st=invoiceStatus(i);return (!q||(i.id+(c?.name||'')).toLowerCase().includes(q))&&(filter==='all'||(filter==='paid'?st==='LUNAS':filter==='unpaid'?st==='BELUM BAYAR':st==='CICILAN'))&&(!month||i.month===month)});
+  document.getElementById('invoiceTable').innerHTML=arr.length?`<table><thead><tr><th>No. invoice</th><th>Pelanggan</th><th>Periode</th><th>Jatuh tempo</th><th>Total tagihan</th><th>Sudah dibayar</th><th>Belum dibayar</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${arr.sort((a,b)=>b.month.localeCompare(a.month)).map(i=>{let c=db.customers.find(x=>x.id===i.customerId),st=invoiceStatus(i);return `<tr><td>${esc(i.id)}</td><td><b>${esc(c?.name||i.customerId)}</b><br><small>${esc(c?.area||'')}</small></td><td>${monthLabel(i.month)}</td><td class="due-cell"><span class="due-date">${dueDateLabel(i)}</span>${(()=>{let di=dueInfo(i);return `<span class="badge ${di.cls}">${di.label}</span>`})()}</td><td>${money(i.amount)}</td><td>${money(paidAmount(i))}</td><td><b>${money(remainingAmount(i))}</b></td><td><span class="badge ${st==='LUNAS'?'paid':'unpaid'}">${st}</span></td><td><div class="actions"><button class="secondary" onclick="showInvoice('${i.id}')">Invoice</button>${remainingAmount(i)>0?`<button class="green" onclick="openPayment('${i.id}')">Bayar / Cicil</button>`:''}<button class="secondary" onclick="showPaymentHistory('${i.id}')">Riwayat</button><button class="secondary" onclick="editInvoice('${i.id}')">Edit tagihan</button><button class="danger" onclick="deleteInvoice('${i.id}')">Hapus</button><button onclick="sendWA('${i.id}')">Kirim tagihan</button>${st==='LUNAS'?`<button class="green" onclick="sendPaidWA('${i.id}')">Info lunas WA</button>`:''}${st==='LUNAS'?`<button class="secondary" onclick="printPaidReceipt('${i.id}')">Cetak bukti lunas PDF</button>`:''}</div></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Belum ada tagihan sesuai filter.</div>';
+}
+function editInvoice(id){
+ let i=db.invoices.find(x=>x.id===id);if(!i)return;
+ let paid=paidAmount(i);
+ document.getElementById('modalTitle').textContent='Edit tagihan '+i.id;
+ document.getElementById('modalBody').innerHTML=`<form onsubmit="saveInvoiceEdit(event,'${esc(id)}')"><div class="formgrid">
+ <div class="field"><label>Periode (YYYY-MM)</label><input name="month" type="month" required value="${esc(i.month)}"></div>
+ <div class="field"><label>Total tagihan (Rp)</label><input name="amount" type="number" min="${paid}" required value="${Number(i.amount)||0}"></div>
+ <div class="field"><label>Tanggal jatuh tempo (1–28)</label><input name="dueDay" type="number" min="1" max="28" required value="${Number(i.dueDay)||1}"></div>
+ <div class="field full"><label>Keterangan paket / tagihan</label><input name="packageName" value="${esc(i.packageName||'')}"></div>
+ </div><p class="note">Pembayaran yang sudah tercatat: ${money(paid)}. Nominal tagihan tidak boleh lebih kecil dari total pembayaran. Riwayat cicilan tidak diubah.</p><div class="actions"><button>Simpan perubahan</button></div></form>`;
+ document.getElementById('modal').classList.remove('hidden');
+}
+function saveInvoiceEdit(e,id){
+ e.preventDefault();let i=db.invoices.find(x=>x.id===id);if(!i)return;
+ let f=new FormData(e.target),m=f.get('month'),amount=Number(f.get('amount')),due=Number(f.get('dueDay')),paid=paidAmount(i);
+ if(!/^\d{4}-\d{2}$/.test(m)||+m.slice(5)<1||+m.slice(5)>12||!Number.isFinite(amount)||amount<paid||!Number.isInteger(due)||due<1||due>28){alert('Periksa periode, nominal (minimal '+money(paid)+') dan tanggal jatuh tempo (1–28).');return}
+ i.month=m;i.amount=amount;i.dueDay=due;i.packageName=f.get('packageName').trim();
+ i.arrears=Number(i.arrears)||0;
+ i.paid=remainingAmount(i)<=0;
+ save();closeModal();alert('Tagihan berhasil diperbarui. Riwayat pembayaran tetap tersimpan.');
+}
+function deleteInvoice(id){
+ let i=db.invoices.find(x=>x.id===id);if(!i)return;
+ let paid=paidAmount(i),warn=paid>0?' Tagihan ini memiliki pembayaran '+money(paid)+' yang tercatat.':'';
+ if(!confirm('Hapus riwayat tagihan '+i.id+'?'+warn+' Data pelanggan tidak akan dihapus. Tindakan ini tidak dapat dibatalkan.'))return;
+ db.invoices=db.invoices.filter(x=>x.id!==id);save();alert('Riwayat tagihan dihapus. Data pelanggan tetap aman.');
+}
+function openPayment(id){
+  let i=db.invoices.find(x=>x.id===id);if(!i)return;
+  let left=remainingAmount(i);
+  document.getElementById('modalTitle').textContent='Input pembayaran / cicilan';
+  document.getElementById('modalBody').innerHTML=`<div class="panel"><b>${esc(i.id)}</b><p>Total tagihan: <b>${money(i.amount)}</b><br>Sudah dibayar: <b>${money(paidAmount(i))}</b><br>Sisa tagihan: <b>${money(left)}</b></p></div>
+  <form onsubmit="savePayment(event,'${esc(id)}')"><div class="formgrid">
+  <div class="field"><label>Nominal pembayaran (Rp)</label><input name="amount" type="number" min="1" max="${left}" required placeholder="Masukkan nominal"></div>
+  <div class="field"><label>Tanggal pembayaran</label><input name="date" type="datetime-local" required value="${new Date().toISOString().slice(0,16)}"></div>
+  <div class="field"><label>Metode pembayaran</label><select name="method"><option>DANA</option><option>Transfer BNI</option><option>Tunai</option></select></div>
+  <div class="field"><label>Catatan / nomor referensi</label><input name="note" placeholder="Opsional"></div>
+  </div><p class="note">Pembayaran dapat dicatat berkali-kali. Status akan menjadi CICILAN atau LUNAS secara otomatis.</p><div class="actions" style="margin-top:15px"><button>Simpan pembayaran</button></div></form>`;
+  document.getElementById('modal').classList.remove('hidden');
+}
+function savePayment(e,id){
+  e.preventDefault();let i=db.invoices.find(x=>x.id===id);if(!i)return;
+  let f=new FormData(e.target),amount=Number(f.get('amount')),left=remainingAmount(i);
+  if(!Number.isFinite(amount)||amount<=0||amount>left){alert('Nominal pembayaran harus lebih dari 0 dan tidak boleh melebihi sisa tagihan '+money(left));return}
+  if(!Array.isArray(i.payments))i.payments=[];
+  let date=f.get('date')?new Date(f.get('date')).toISOString():new Date().toISOString();
+  i.payments.push({amount,date,method:f.get('method'),note:f.get('note').trim()});
+  i.paid=remainingAmount(i)<=0;i.paidAt=i.paid?date:'';
+  closeModal();save();alert(i.paid?'Pembayaran berhasil. Tagihan LUNAS.':'Pembayaran cicilan berhasil dicatat. Sisa tagihan '+money(remainingAmount(i)));
+}
+function showPaymentHistory(id){
+  let i=db.invoices.find(x=>x.id===id);if(!i)return;
+  document.getElementById('modalTitle').textContent='Riwayat pembayaran';
+  document.getElementById('modalBody').innerHTML=`<p><b>${esc(i.id)}</b> — ${monthLabel(i.month)}</p><p>Total: <b>${money(i.amount)}</b> · Sudah dibayar: <b>${money(paidAmount(i))}</b> · Sisa: <b>${money(remainingAmount(i))}</b></p>${(Array.isArray(i.payments)&&i.payments.length)||i.paid?`<div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Nominal</th><th>Metode / Catatan</th></tr></thead><tbody>${paymentRows(i)}</tbody></table></div>`:'<div class="empty">Belum ada pembayaran.</div>'}`;
+  document.getElementById('modal').classList.remove('hidden');
+}
+function openManualArrears(){
+ document.getElementById('modalTitle').textContent='Input tunggakan manual';
+ if(!db.customers.length){alert('Belum ada data pelanggan. Tambahkan pelanggan terlebih dahulu.');return}
+ document.getElementById('modalBody').innerHTML=`<form onsubmit="saveManualArrears(event)"><div class="formgrid">
+ <div class="field"><label>Pelanggan</label><select name="customerId" required>${db.customers.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.id)})</option>`).join('')}</select></div>
+ <div class="field"><label>Periode tunggakan (YYYY-MM)</label><input name="month" type="month" required value="${monthNow()}"></div>
+ <div class="field"><label>Nominal tunggakan (Rp)</label><input name="amount" type="number" min="1" required placeholder="Contoh 150000"></div>
+ <div class="field full"><label>Catatan</label><input name="note" placeholder="Contoh: tunggakan pemasangan / bulan sebelumnya"></div>
+ </div><p class="note">Tunggakan manual dicatat sebagai tagihan pada periode yang dipilih. Saat tagihan periode berikutnya dibuat, sisa tunggakan yang belum lunas otomatis digabungkan ke tagihan baru dan invoice lama ditandai dialihkan agar tidak dihitung dua kali.</p><div class="actions" style="margin-top:15px"><button>Simpan tunggakan</button></div></form>`;
+ document.getElementById('modal').classList.remove('hidden');
+}
+function saveManualArrears(e){
+ e.preventDefault();let f=new FormData(e.target),customerId=f.get('customerId'),m=f.get('month'),amount=+f.get('amount'),note=f.get('note').trim();
+ if(!/^\d{4}-\d{2}$/.test(m)||+m.slice(5)<1||+m.slice(5)>12||!Number.isFinite(amount)||amount<=0){alert('Periksa periode dan nominal. Gunakan periode YYYY-MM dan nominal lebih dari 0.');return}
+ let c=db.customers.find(x=>x.id===customerId);if(!c){alert('Pelanggan tidak ditemukan. Silakan pilih pelanggan yang tersedia.');return}
+ let id='MAN-'+m.replace('-','')+'-'+customerId+'-'+Date.now().toString().slice(-5);
+ db.invoices.push({id,customerId,month:m,amount,baseAmount:0,arrears:amount,arrearsDetails:[],packageName:'Tunggakan manual'+(note?' — '+note:''),speed:'-',dueDay:c.dueDay,paid:false,paidAt:'',manual:true});
+ closeModal();save();alert('Tunggakan manual berhasil ditambahkan.');
+}
+function sendPaidWA(id){
+ let i=db.invoices.find(x=>x.id===id),c=db.customers.find(x=>x.id===i?.customerId);
+ if(!i||!c?.phone){alert('Invoice atau nomor WhatsApp pelanggan tidak ditemukan.');return}
+ if(!i.paid){alert('Tagihan ini belum ditandai lunas.');return}
+ let s=db.settings,phone=waNumber(c.phone);
+ let msg=`Yth. ${c.name},\n\nPembayaran internet Anda telah kami terima dan tercatat LUNAS.\nInvoice: ${i.id}\nPeriode: ${monthLabel(i.month)}\nPaket: ${i.packageName}\nTotal tagihan: ${money(i.amount)}\nTotal dibayar: ${money(paidAmount(i))}\nSisa: ${money(remainingAmount(i))}\nJatuh tempo: tanggal ${i.dueDay}\n\nTerima kasih telah melakukan pembayaran tepat waktu.\n${s.brand} — ${s.company}`;
+ window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank');
+}
+function printPaidReceipt(id){
+ let i=db.invoices.find(x=>x.id===id),c=db.customers.find(x=>x.id===i?.customerId);
+ if(!i||!c){alert('Data invoice/pelanggan tidak ditemukan.');return}
+ if(remainingAmount(i)>0){alert('Bukti lunas hanya dapat dicetak jika tagihan sudah lunas.');return}
+ let s=db.settings,paid=paidAmount(i),payments=Array.isArray(i.payments)?i.payments:[];
+ let rows=payments.length?payments.map(p=>`<tr><td>${esc(p.date||'-')}</td><td>${esc(p.method||p.note||'Pembayaran')}</td><td style="text-align:right">${money(p.amount||0)}</td></tr>`).join(''):`<tr><td colspan="3">Pembayaran tercatat lunas</td></tr>`;
+ let w=window.open('','_blank');if(!w){alert('Izinkan pop-up browser untuk mencetak PDF.');return}
+ w.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Bukti Lunas ${esc(i.id)}</title><style>body{font:14px Arial;color:#1e293b;margin:35px;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{color:#123b63;margin-bottom:4px}.muted{color:#64748b}.stamp{display:inline-block;border:2px solid #168653;color:#168653;padding:8px 18px;font-weight:bold;font-size:20px;border-radius:6px;margin:20px 0}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #dce4ec;padding:10px;text-align:left}th{background:#f3f6fa}.total{font-size:18px;font-weight:bold;text-align:right;margin-top:20px}.foot{margin-top:45px;text-align:right}@media print{button{display:none}}</style></head><body><div style="display:flex;align-items:center;gap:14px"><svg width="64" height="64" viewBox="0 0 100 100" style="flex:0 0 64px" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hsnReceiptGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0739e8"/><stop offset=".52" stop-color="#2524bd"/><stop offset="1" stop-color="#7216a8"/></linearGradient></defs><circle cx="50" cy="50" r="48" fill="url(#hsnReceiptGrad)"/><text x="50" y="72" text-anchor="middle" font-family="Arial,sans-serif" font-size="68" font-weight="900" fill="#fff">H</text></svg><div><h1>${esc(s.company||'PT HSN GLOBAL NETWORK')}</h1><b>${esc(s.brand||'')}</b><div class="muted">${esc(s.address||'')}</div></div></div><hr><h2>BUKTI PEMBAYARAN LUNAS</h2><div class="stamp">LUNAS</div><p><b>No. Invoice:</b> ${esc(i.id)}<br><b>Pelanggan:</b> ${esc(c.name||'')}<br><b>ID Pelanggan:</b> ${esc(i.customerId)}<br><b>Periode:</b> ${monthLabel(i.month)}<br><b>Paket:</b> ${esc(i.packageName||'')}<br><b>Tanggal cetak:</b> ${new Date().toLocaleDateString('id-ID')}</p><table><thead><tr><th>Tanggal pembayaran</th><th>Keterangan</th><th>Nominal</th></tr></thead><tbody>${rows}</tbody></table><div class="total">Total tagihan: ${money(i.amount)}<br>Total dibayar: ${money(paid)}<br>Sisa: ${money(remainingAmount(i))}</div><div class="foot">Hormat kami,<br><b>${esc(s.company||'PT HSN GLOBAL NETWORK')}</b></div><script>window.onload=()=>window.print()<\/script></body></html>`);
+ w.document.close();
+}
+function invoiceHTML(i){let c=db.customers.find(x=>x.id===i.customerId)||{};let s=db.settings;return `<div class="invoice">
+<div class="invoicehead"><div class="invoicebrand"><svg width="58" height="58" viewBox="0 0 100 100" style="flex:0 0 58px" aria-label="Logo PT HSN GLOBAL NETWORK"><defs><linearGradient id="hsnLogoGradientInvoice" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0739e8"/><stop offset="52%" stop-color="#2524bd"/><stop offset="100%" stop-color="#7216a8"/></linearGradient></defs><circle cx="50" cy="50" r="48" fill="url(#hsnLogoGradientInvoice)" stroke="#ffffff" stroke-opacity=".25" stroke-width="2"/><text x="50" y="72" text-anchor="middle" font-family="Arial,sans-serif" font-size="68" font-weight="900" fill="#fff">H</text></svg><div class="invoice-company"><h1>${esc(s.company||'PT HSN GLOBAL NETWORK')}</h1><b>${esc(s.brand||'')}</b><div class="muted">${esc(s.address||'')}</div><div class="muted">${esc(s.email||'')}</div></div></div>
+<div class="invoice-title"><h2>INVOICE TAGIHAN</h2><b>${esc(i.id)}</b><span>${new Date().toLocaleDateString('id-ID')}</span><span class="badge ${invoiceStatus(i)==='LUNAS'?'paid':'unpaid'}">${invoiceStatus(i)}</span></div>
+<div class="invoice-info"><div><b>DITAGIHKAN KEPADA</b><p>${esc(c.name||i.customerId)}<br>${esc(c.area||'')}<br>ID: ${esc(i.customerId)}</p></div></div>
+<h3 class="service-title">DETAIL LAYANAN</h3><div class="service-detail"><div><b>Paket</b><span>${esc(i.packageName||'-')}</span></div><div><b>Kecepatan</b><span>${esc(i.speed||'-')}</span></div><div><b>Periode</b><span>${monthLabel(i.month)}</span></div><div><b>Jatuh tempo</b><span>${i.dueDay} ${monthLabel(i.month)}</span></div></div>
+<table style="min-width:0"><thead><tr><th>Deskripsi</th><th class="right">Jumlah</th></tr></thead><tbody><tr><td>Paket ${esc(i.packageName||'Internet')} — ${monthLabel(i.month)}</td><td class="right">${money(i.baseAmount??i.amount)}</td></tr>${i.arrears?`<tr><td>Tunggakan sebelumnya / manual</td><td class="right">${money(i.arrears)}</td></tr>`:''}</tbody></table><div class="total invoice-total"><span>TOTAL TAGIHAN</span><span>${money(i.amount)}</span></div><table style="min-width:0;margin-top:12px"><tbody><tr><td>Sudah dibayar</td><td class="right">${money(paidAmount(i))}</td></tr><tr><td><b>Sisa belum dibayar</b></td><td class="right"><b>${money(remainingAmount(i))}</b></td></tr><tr><td>Status</td><td class="right"><b>${invoiceStatus(i)}</b></td></tr></tbody></table><h3 class="payment-title">RIWAYAT PEMBAYARAN</h3><table style="min-width:0"><thead><tr><th>Tanggal</th><th>Nominal</th><th>Metode / Catatan</th></tr></thead><tbody>${(Array.isArray(i.payments)&&i.payments.length)||i.paid?paymentRows(i):'<tr><td colspan="3">Belum ada pembayaran</td></tr>'}</tbody></table><div class="payment-method"><b>METODE PEMBAYARAN</b><p>DANA: <b>${esc(s.dana||'087721201123')}</b><br>Bank BNI: <b>${esc(s.bni||'091214698764')}</b><br>WhatsApp admin: ${esc(s.wa||'')}</p><small class="muted">Cantumkan ID invoice saat melakukan transfer dan kirim bukti pembayaran kepada admin.</small></div><p class="muted thanks">Terima kasih telah menggunakan layanan ${esc(s.brand||'')}.</p></div>`}
+function printInvoice(id){
+ const i=db.invoices.find(x=>x.id===id); if(!i)return;
+ const w=window.open('','_blank'); if(!w){alert('Izinkan pop-up browser untuk mencetak invoice.');return}
+ const css=[...document.querySelectorAll('style')].map(x=>x.innerHTML).join('\n');
+ w.document.open(); w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Invoice ${esc(i.id)}</title><style>${css}\n@page{size:A4 portrait;margin:5mm}html,body{margin:0!important;padding:0!important;width:100%!important;background:#fff!important;font-family:Arial,sans-serif!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.invoice{width:100%!important;max-width:190mm!important;margin:0 auto!important;padding:0!important;zoom:.70!important;overflow:visible!important}.invoice *{box-sizing:border-box!important;break-inside:avoid!important;page-break-inside:avoid!important}.invoice table{width:100%!important;table-layout:fixed!important}.invoice th,.invoice td{font-size:8pt!important;padding:3px 5px!important;overflow-wrap:anywhere!important}.invoice h1{font-size:14pt!important}.invoice h2{font-size:12pt!important}.invoice h3{font-size:9pt!important;margin:2mm 0 1mm!important}.invoice p{font-size:8pt!important;line-height:1.1!important;margin:1mm 0!important}.invoicehead{padding:0 0 2mm!important}.invoicebrand svg{width:15mm!important;height:15mm!important}.invoice-title{padding:1mm 0!important}.invoice-info,.service-detail,.payment-method{padding:1.5mm!important;margin:1.5mm 0!important}.invoice .total{padding:4px 7px!important;font-size:10pt!important;margin:1mm 0!important}.payment-title,.payment-method,.thanks{margin-top:1.5mm!important}.no-print,button{display:none!important}</style></head><body>${invoiceHTML(i)}<script>window.onload=()=>{setTimeout(()=>{window.print()},300)}<\/script></body></html>`);
+ w.document.close();
+}
+function showInvoice(id){let i=db.invoices.find(x=>x.id===id);if(!i)return;document.getElementById('modalTitle').textContent='Pratinjau invoice';document.getElementById('modalBody').innerHTML=invoiceHTML(i)+`<div class="actions no-print" style="margin-top:18px"><button onclick="printInvoice('${id}')">Cetak / Simpan PDF</button>${remainingAmount(i)>0?`<button class="green" onclick="openPayment('${id}')">Bayar / Cicil</button>`:''}<button onclick="sendWA('${id}')">Kirim tagihan</button>${invoiceStatus(i)==='LUNAS'?`<button class="green" onclick="sendPaidWA('${id}')">Kirim info lunas</button>`:''}${invoiceStatus(i)==='LUNAS'?`<button class="secondary" onclick="printPaidReceipt('${id}')">Cetak bukti lunas PDF</button>`:''}</div>`;document.getElementById('modal').classList.remove('hidden')}
+function waNumber(raw){let phone=String(raw||'').replace(/\D/g,'');if(phone.startsWith('0'))phone='62'+phone.slice(1);else if(!phone.startsWith('62'))phone='62'+phone;return phone}
+function sendWA(id){let i=db.invoices.find(x=>x.id===id);if(!i)return;let c=db.customers.find(x=>x.id===i.customerId);if(!c?.phone){alert('Nomor WhatsApp pelanggan belum diisi. Edit data pelanggan terlebih dahulu.');return}let s=db.settings,phone=waNumber(c.phone);let msg=`Yth. ${c.name},\n\nBerikut tagihan internet ${s.brand}.\nInvoice: ${i.id}\nPeriode: ${monthLabel(i.month)}\nPaket: ${i.packageName} (${i.speed})\nTotal tagihan: ${money(i.amount)}\nSudah dibayar: ${money(paidAmount(i))}\nSisa tagihan: ${money(remainingAmount(i))}\nStatus: ${invoiceStatus(i)}\n${i.arrears?`Termasuk tunggakan: ${money(i.arrears)}\n`:''}Jatuh tempo: tanggal ${i.dueDay}\n\nPembayaran DANA: ${s.dana||'087721201123'}\nRekening BNI: ${s.bni||'091214698764'}\nMohon kirim bukti transfer dan cantumkan ID invoice ke WhatsApp admin ${s.wa}.\nTerima kasih.\n${s.company}`;window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank')}
+function renderReports(){let m=document.getElementById('reportMonth')?.value||monthNow();if(document.getElementById('reportMonth'))document.getElementById('reportMonth').value=m;let a=db.invoices.filter(i=>i.month===m),active=a.filter(i=>!i.rolledInto),paidTotal=active.reduce((s,i)=>s+paidAmount(i),0),unpaid=active.filter(i=>remainingAmount(i)>0);let payRows=[];a.forEach(i=>(Array.isArray(i.payments)?i.payments:[]).forEach(p=>payRows.push({i,p})));document.getElementById('reportContent').innerHTML=`<div class="cards"><div class="metric"><small>Jumlah tagihan</small><strong>${a.length}</strong></div><div class="metric"><small>Total tertagih</small><strong>${money(active.reduce((s,i)=>s+i.amount,0))}</strong></div><div class="metric"><small>Pemasukan tercatat</small><strong>${money(paidTotal)}</strong></div><div class="metric"><small>Sisa tunggakan</small><strong>${money(active.reduce((s,i)=>s+remainingAmount(i),0))}</strong></div></div><h3>Riwayat pembayaran — ${monthLabel(m)}</h3>${payRows.length?`<div class="tablewrap"><table><thead><tr><th>Pelanggan</th><th>Invoice</th><th>Nominal masuk</th><th>Metode</th><th>Tanggal bayar</th></tr></thead><tbody>${payRows.map(({i,p})=>`<tr><td>${esc(db.customers.find(c=>c.id===i.customerId)?.name||i.customerId)}</td><td>${esc(i.id)}</td><td>${money(p.amount)}</td><td>${esc(p.method||'Tunai')}</td><td>${p.date?new Date(p.date).toLocaleString('id-ID'):'-'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Belum ada pembayaran tercatat.</p>'}<h3>Sisa tagihan — ${monthLabel(m)}</h3>${unpaid.length?`<div class="tablewrap"><table><thead><tr><th>Pelanggan</th><th>Invoice</th><th>Total tagihan</th><th>Sudah dibayar</th><th>Sisa</th><th>Status</th></tr></thead><tbody>${unpaid.map(i=>`<tr><td>${esc(db.customers.find(c=>c.id===i.customerId)?.name||i.customerId)}</td><td>${esc(i.id)}</td><td>${money(i.amount)}</td><td>${money(paidAmount(i))}</td><td>${money(remainingAmount(i))}</td><td>${invoiceStatus(i)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Tidak ada tunggakan.</p>'}`}
+function exportCSV(){let m=document.getElementById('reportMonth').value||monthNow(),rows=[['Invoice','ID Pelanggan','Nama','Periode','Total Tagihan','Sudah Dibayar','Belum Dibayar','Status'],...db.invoices.filter(i=>i.month===m).map(i=>[i.id,i.customerId,db.customers.find(c=>c.id===i.customerId)?.name||'',i.month,i.amount,paidAmount(i),remainingAmount(i),invoiceStatus(i)])];let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');download('laporan-hsn-'+m+'.csv',csv,'text/csv')}
+function download(name,data,type){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+function loadSettings(){let s=db.settings;['Company','Brand','Address','Wa','Email','Dana','Bni'].forEach(k=>{let el=document.getElementById('set'+k);if(el)el.value=s[k.toLowerCase()]||''})}
+function saveSettings(){db.settings={...db.settings,company:setCompany.value.trim(),brand:setBrand.value.trim(),address:setAddress.value.trim(),wa:setWa.value.replace(/\D/g,''),email:setEmail.value.trim(),dana:setDana.value.trim(),bni:setBni.value.trim()};save();alert('Pengaturan disimpan.')}
+function backup(){download('backup-hsn-billing-'+monthNow()+'.json',JSON.stringify(db,null,2),'application/json')}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.customers||!d.invoices||!d.packages||!d.settings)throw 0;if(confirm('Pulihkan data dari file ini? Data saat ini akan diganti.')){db=d;save();alert('Data berhasil dipulihkan.')}}catch(err){alert('File backup tidak valid.')}};r.readAsText(f);e.target.value=''}
+function closeModal(){document.getElementById('modal').classList.add('hidden')}
+async function init(){
+  db = await loadFromSheet();
+  db.settings={...defaultData.settings,...(db.settings||{})};
+  if(db.settings.company==='PT HSN GLOBAL NETWORK' && db.settings.brand==='ARDI HOTSPOT') db.settings.brand='PT HSN GLOBAL NETWORK';
+  const fixedPackages=[
+   {id:'BRONZE',name:'Bronze',speed:'Bronze',price:180000},
+   {id:'SILVER',name:'Silver',speed:'Silver',price:250000},
+   {id:'GOLD',name:'Gold',speed:'Gold',price:300000}
+  ];
+  fixedPackages.forEach(fp=>{
+   const existing=db.packages.find(p=>p.id===fp.id || String(p.name||'').toLowerCase()===fp.name.toLowerCase());
+   if(existing){existing.id=fp.id;existing.name=fp.name;existing.speed=fp.speed;existing.price=fp.price;}
+   else db.packages.push({...fp});
+  });
+  db.customers=(db.customers||[]).map(c=>({...c,packageId:db.packages.some(p=>p.id===c.packageId)?c.packageId:'BRONZE'}));
+  db.invoices=(db.invoices||[]).map(i=>({...i,payments:Array.isArray(i.payments)?i.payments:[]}));
+  renderAll();
+}
+init();
+</script></body></html>
